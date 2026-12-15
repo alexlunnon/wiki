@@ -1,6 +1,7 @@
 import type { AnyExtension, Extensions } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
+import { FitColumnResize, FitTableView } from "./extensions/table-fit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import TextAlign from "@tiptap/extension-text-align";
 import Highlight from "@tiptap/extension-highlight";
@@ -30,7 +31,8 @@ export function baseExtensions(
       },
     }),
     CodeBlockLowlight.configure({ lowlight, defaultLanguage: null }),
-    TableKit.configure({ table: { resizable: true } }),
+    TableKit.configure({ table: { resizable: false, View: FitTableView } }),
+    FitColumnResize,
     TaskList,
     TaskItem.configure({ nested: true }),
     TextAlign.configure({ types: ["heading", "paragraph"] }),

@@ -9,6 +9,7 @@ import type { DateAttrs } from "@/editor/extensions/date";
 import type { EmbedAttrs } from "@/editor/extensions/embed";
 import { EmbedView } from "./embeds/EmbedView";
 import { SortableTable } from "./SortableTable";
+import { colStyles, columnWidths } from "@/editor/extensions/table-fit";
 
 export type TocItem = { id: string; text: string; level: number };
 
@@ -121,11 +122,7 @@ export function RenderedContent({ doc }: { doc: JSONContent }) {
         },
         table({ node, children }) {
           const firstRow = node.firstChild;
-          const cols: (number | null)[] = [];
-          firstRow?.forEach((cell) => {
-            const span = cell.attrs.colspan ?? 1;
-            for (let i = 0; i < span; i++) cols.push(cell.attrs.colwidth?.[i] ?? null);
-          });
+          const cols = colStyles(columnWidths(node));
           let sortable = false;
           if (firstRow && node.childCount >= 3) {
             sortable = true;
@@ -138,7 +135,7 @@ export function RenderedContent({ doc }: { doc: JSONContent }) {
               <table>
                 <colgroup>
                   {cols.map((w, i) => (
-                    <col key={i} style={w ? { width: `${w}px`, minWidth: `${w}px` } : undefined} />
+                    <col key={i} style={w ? { width: w } : undefined} />
                   ))}
                 </colgroup>
                 <tbody>{children}</tbody>
