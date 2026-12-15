@@ -77,6 +77,46 @@ export function toInstant(value: string, tz: string): Date {
 }
 
 /** e.g. "Tue 15 Dec 2026" or "Tue 15 Dec 2026, 3:04 pm AEDT" */
+export type DateChipParts = { day: string; date: string; time?: string; zone?: string };
+
+/** The chip's pieces, e.g. { day: "Tue", date: "15 Dec 2026", time: "3:59 pm", zone: "AEDT" }. */
+export function dateChipParts(value: string, tz: string): DateChipParts | null {
+  if (!value) return null;
+  try {
+    const timed = hasTime(value);
+    const at = timed ? toInstant(value, tz) : new Date(`${value}T12:00:00Z`);
+    const zoneId = timed ? tz : "UTC";
+    const get = (opts: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en-AU", { timeZone: zoneId, ...opts }).format(at);
+    const parts: DateChipParts = {
+      day: get({ weekday: "short" }),
+      date: get({ day: "numeric", month: "short", year: "numeric" }),
+    };
+    if (timed) {
+      parts.time = get({ hour: "numeric", minute: "2-digit" }).replace(/\s?([ap])\.?m\.?/i, " $1m").toLowerCase();
+      parts.zone =
+        new Intl.DateTimeFormat("en-AU", { timeZone: zoneId, timeZoneName: "short" })
+          .formatToParts(at)
+          .find((x) => x.type === "timeZoneName")?.value ?? undefined;
+    }
+    return parts;
+  } catch {
+    return null;
+  }
+}
+
+function chipChildren(value: string, tz: string): (string | [string, Record<string, string>, string])[] {
+  const p = dateChipParts(value, tz);
+  if (!p) return [formatDateChip(value, tz)];
+  const out: (string | [string, Record<string, string>, string])[] = [
+    ["span", { class: "date-chip-day" }, p.day],
+    ["span", { class: "date-chip-date" }, p.date],
+  ];
+  if (p.time) out.push(["span", { class: "date-chip-time" }, p.time]);
+  if (p.zone) out.push(["span", { class: "date-chip-zone" }, p.zone]);
+  return out;
+}
+
 export function formatDateChip(value: string, tz: string) {
   if (!value) return "Pick a date";
   try {
@@ -150,7 +190,7 @@ export const DateChip = Node.create({
         "data-color": color,
         "data-kind": hasTime(value) ? "datetime" : "date",
       }),
-      formatDateChip(value, tz),
+      ...chipChildren(value, tz),
     ];
   },
 
