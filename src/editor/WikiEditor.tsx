@@ -15,6 +15,7 @@ import {
   CalloutBubble,
   CodeBubble,
   DateBubble,
+  StatusBubble,
   EmbedBubble,
   ImageBubble,
   LinkBubble,
@@ -169,6 +170,7 @@ export function WikiEditor({
       <ImageBubble editor={editor} />
       <EmbedBubble editor={editor} />
       <DateBubble editor={editor} />
+      <StatusBubble editor={editor} />
       <TableBubble editor={editor} />
       <LinkBubble editor={editor} />
       <CalloutBubble editor={editor} />

@@ -1,6 +1,7 @@
 import type { AnyExtension, Extensions } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
+import { StatusLozenge } from "./extensions/status";
 import { FitColumnResize, FitTableView } from "./extensions/table-fit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import TextAlign from "@tiptap/extension-text-align";
@@ -41,6 +42,7 @@ export function baseExtensions(
     WikiImage,
     Callout,
     overrides.dateChip ?? DateChip,
+    StatusLozenge,
     overrides.embed ?? Embed,
   ];
 }

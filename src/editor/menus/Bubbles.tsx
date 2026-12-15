@@ -31,6 +31,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { WikiImageAttrs } from "../extensions/image";
+import { STATUS_COLORS, STATUS_PRESETS, type StatusAttrs } from "../extensions/status";
 import type { EmbedAttrs } from "../extensions/embed";
 import { CALLOUT_VARIANTS } from "../extensions/callout";
 import { DATE_COLORS, hasTime, localTz, type DateAttrs } from "../extensions/date";
@@ -381,6 +382,86 @@ export function DateBubble({ editor }: { editor: Editor }) {
             <B title="Remove date" danger onClick={() => editor.chain().focus().deleteSelection().run()}>
               <Trash2 className="size-4" />
             </B>
+          </div>
+        </div>
+      ) : (
+        <div />
+      )}
+    </BubbleMenu>
+  );
+}
+
+/* ---------------------------------------------------------------- Status */
+
+export function StatusBubble({ editor }: { editor: Editor }) {
+  const attrs = useEditorState({
+    editor,
+    selector: ({ editor: e }) => (isNodeSelected(e, "status") ? (e.getAttributes("status") as StatusAttrs) : null),
+  });
+  const up = (a: Partial<StatusAttrs>) =>
+    editor.chain().updateStatus(a).setNodeSelection(editor.state.selection.from).run();
+
+  return (
+    <BubbleMenu
+      editor={editor}
+      pluginKey="statusBubble"
+      shouldShow={({ editor: e }) => isNodeSelected(e, "status")}
+      options={{ placement: "bottom", offset: 8 }}
+    >
+      {attrs ? (
+        <div className="menu-surface w-72 space-y-3 p-3">
+          <input
+            className="input h-9"
+            placeholder="Status text"
+            value={attrs.text}
+            maxLength={40}
+            onChange={(e) => up({ text: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === "Escape") {
+                e.preventDefault();
+                const after = editor.state.selection.to;
+                editor.view.focus();
+                editor.commands.setTextSelection(after);
+              }
+            }}
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {STATUS_PRESETS.map((p) => (
+              <button
+                key={p.text}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => up({ text: p.text, color: p.color })}
+                className="status-lozenge cursor-pointer transition hover:brightness-95"
+                data-color={p.color}
+                data-variant={attrs.variant}
+              >
+                {p.text}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center justify-between">
+            <div className="flex gap-1.5">
+              {STATUS_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  title={c}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => up({ color: c })}
+                  className={`status-swatch size-5 rounded-full ring-offset-2 transition ${attrs.color === c ? "ring-2 ring-indigo-400" : "hover:scale-110"}`}
+                  data-color={c}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-1">
+              <B title={attrs.variant === "solid" ? "Use soft colours" : "Use bold colours"} active={attrs.variant === "solid"} onClick={() => up({ variant: attrs.variant === "solid" ? "subtle" : "solid" })}>
+                <span className="px-1 text-xs font-semibold">Bold</span>
+              </B>
+              <B title="Remove status" danger onClick={() => editor.chain().focus().deleteSelection().run()}>
+                <Trash2 className="size-4" />
+              </B>
+            </div>
           </div>
         </div>
       ) : (

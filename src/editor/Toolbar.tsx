@@ -8,6 +8,7 @@ import {
   AlignRight,
   Bold,
   CalendarDays,
+  Tag,
   CheckSquare,
   ChevronDown,
   Code,
@@ -415,6 +416,9 @@ export function Toolbar({
 
       <Btn title="Date" onClick={() => editor.chain().focus().insertDate().run()}>
         <CalendarDays className="size-4" />
+      </Btn>
+      <Btn title="Status" onClick={() => editor.chain().focus().insertStatus().run()}>
+        <Tag className="size-4" />
       </Btn>
       <span className="tb-sep" />
 

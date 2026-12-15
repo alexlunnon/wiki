@@ -15,6 +15,7 @@ import {
 import {
   AlertTriangle,
   CalendarDays,
+  Tag,
   CheckCircle2,
   CheckSquare,
   Clock,
@@ -67,6 +68,7 @@ export const SLASH_ITEMS: SlashItem[] = [
   { title: "Embed", hint: "X post or author, YouTube, web page…", keywords: "embed tweet x twitter youtube video link bookmark iframe web", icon: <Globe className={ic} />, run: (e, r) => { e.chain().focus().deleteRange(r).run(); openToolbarPanel("embed"); } },
   { title: "Date", hint: "Insert a date", keywords: "date today calendar", icon: <CalendarDays className={ic} />, run: (e, r) => e.chain().focus().deleteRange(r).insertDate().run() },
   { title: "Date & time", hint: "Insert a date and time", keywords: "time datetime now", icon: <Clock className={ic} />, run: (e, r) => e.chain().focus().deleteRange(r).insertDate({ value: todayValue(true) }).run() },
+  { title: "Status", hint: "Coloured status badge", keywords: "status lozenge badge label tag pill", icon: <Tag className={ic} />, run: (e, r) => e.chain().focus().deleteRange(r).insertStatus().run() },
   { title: "Divider", hint: "Separate sections", keywords: "hr rule line divider", icon: <Minus className={ic} />, run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
 ];
 

@@ -626,6 +626,73 @@ body {
   box-shadow: 0 0 0 2px #818cf8;
 }
 
+/* Status lozenges */
+.status-lozenge {
+  --s-bg: #f1f0ef;
+  --s-fg: #44403c;
+  --s-dot: #a8a29e;
+  --s-solid: #57534e;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.12em 0.55em 0.1em 0.5em;
+  margin: 0 0.05em;
+  border-radius: 0.4em;
+  background: var(--s-bg);
+  color: var(--s-fg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-dot) 22%, transparent);
+  font-size: 0.72em;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 0.12em;
+  cursor: default;
+}
+.status-lozenge::before {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  flex: none;
+  border-radius: 999px;
+  background: var(--s-dot);
+  box-shadow: 0 0 0 0.18em color-mix(in srgb, var(--s-dot) 22%, transparent);
+}
+.status-lozenge[data-variant="solid"] {
+  background: var(--s-solid);
+  color: #fff;
+  box-shadow: none;
+}
+.status-lozenge[data-variant="solid"]::before {
+  background: #fff;
+  opacity: 0.85;
+  box-shadow: none;
+}
+.status-lozenge[data-color="blue"] { --s-bg: #eef4ff; --s-fg: #1d4ed8; --s-dot: #3b82f6; --s-solid: #2563eb; }
+.status-lozenge[data-color="green"] { --s-bg: #ecfdf3; --s-fg: #047857; --s-dot: #10b981; --s-solid: #059669; }
+.status-lozenge[data-color="amber"] { --s-bg: #fff8eb; --s-fg: #b45309; --s-dot: #f59e0b; --s-solid: #d97706; }
+.status-lozenge[data-color="red"] { --s-bg: #fef1f1; --s-fg: #b91c1c; --s-dot: #ef4444; --s-solid: #dc2626; }
+.status-lozenge[data-color="purple"] { --s-bg: #f6f2ff; --s-fg: #6d28d9; --s-dot: #8b5cf6; --s-solid: #7c3aed; }
+.status-lozenge[data-color="teal"] { --s-bg: #ecfdfa; --s-fg: #0f766e; --s-dot: #14b8a6; --s-solid: #0d9488; }
+.status-swatch { background: #a8a29e; }
+.status-swatch[data-color="blue"] { background: #3b82f6; }
+.status-swatch[data-color="green"] { background: #10b981; }
+.status-swatch[data-color="amber"] { background: #f59e0b; }
+.status-swatch[data-color="red"] { background: #ef4444; }
+.status-swatch[data-color="purple"] { background: #8b5cf6; }
+.status-swatch[data-color="teal"] { background: #14b8a6; }
+.ProseMirror .status-lozenge {
+  cursor: pointer;
+}
+.ProseMirror .status-lozenge.ProseMirror-selectednode {
+  outline: 2px solid #818cf8;
+  outline-offset: 1px;
+}
+.menu-surface .status-lozenge {
+  font-size: 0.68rem;
+}
+
 /* Embeds */
 .wiki-embed {
   margin-inline: auto;
