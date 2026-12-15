@@ -712,6 +712,14 @@ body {
   border: 0;
   display: block;
 }
+.frame-embed[data-provider="Reddit"] {
+  max-width: 40rem;
+  margin-inline: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  transition: height 0.2s;
+}
 .wiki-embed[data-size="full"] .frame-embed {
   border-radius: 0;
 }
