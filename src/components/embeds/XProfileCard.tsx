@@ -25,6 +25,44 @@ function Pin() {
   );
 }
 
+function Globe() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="x-profile-pin" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+    </svg>
+  );
+}
+
+function Device() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="x-profile-pin" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="6" y="2" width="12" height="20" rx="2.5" />
+      <path d="M11 18h2" />
+    </svg>
+  );
+}
+
+/** Location, "Based in" and "Connected via" as a wrapping row of small items. */
+function ProfileMeta({ attrs, className }: { attrs: EmbedAttrs; className: string }) {
+  const items = [
+    attrs.location ? { icon: <Pin />, text: attrs.location, title: "Location" } : null,
+    attrs.basedIn ? { icon: <Globe />, text: `Based in ${attrs.basedIn}`, title: "Account based in" } : null,
+    attrs.connectedVia ? { icon: <Device />, text: attrs.connectedVia, title: "Connected via" } : null,
+  ].filter((x) => x !== null);
+  if (!items.length) return null;
+  return (
+    <div className={className}>
+      {items.map((it) => (
+        <span key={it.title} className="x-meta-item" title={it.title}>
+          {it.icon}
+          <span>{it.text}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** A small one-row author card: avatar, name, handle, location and a short bio. */
 function CompactProfile({ attrs, interactive }: { attrs: EmbedAttrs; interactive: boolean }) {
   const handle = attrs.handle ?? "";
@@ -39,12 +77,7 @@ function CompactProfile({ attrs, interactive }: { attrs: EmbedAttrs; interactive
           {attrs.verified ? <Verified /> : null}
           <span className="xpc-handle">@{handle}</span>
         </div>
-        {attrs.location ? (
-          <div className="xpc-location">
-            <Pin />
-            <span>{attrs.location}</span>
-          </div>
-        ) : null}
+        <ProfileMeta attrs={attrs} className="xpc-location" />
         {attrs.description ? <p className="xpc-bio">{attrs.description}</p> : null}
       </div>
       <XLogo className="xpc-x" />
@@ -91,12 +124,7 @@ export function XProfileCard({ attrs, interactive = true }: { attrs: EmbedAttrs;
           {attrs.verified ? <Verified /> : null}
         </div>
         <div className="x-profile-handle">@{handle}</div>
-        {attrs.location ? (
-          <div className="x-profile-location">
-            <Pin />
-            <span>{attrs.location}</span>
-          </div>
-        ) : null}
+        <ProfileMeta attrs={attrs} className="x-profile-location" />
         {attrs.description ? <p className="x-profile-bio">{attrs.description}</p> : null}
       </div>
     </div>

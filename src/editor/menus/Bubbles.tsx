@@ -222,7 +222,7 @@ export function EmbedBubble({ editor }: { editor: Editor }) {
                 </>
               ) : null}
               {attrs.kind === "xprofile" ? (
-                <B title="Edit name, bio, location and photo" active={editingCard} onClick={() => setEditingCard((v) => !v)}>
+                <B title="Edit name, bio, location, account details and photo" active={editingCard} onClick={() => setEditingCard((v) => !v)}>
                   <Pencil className="size-4" />
                 </B>
               ) : null}
@@ -291,17 +291,22 @@ function ProfileEditor({ attrs, onSave }: { attrs: EmbedAttrs; onSave: (a: Parti
   const [bio, setBio] = useState(attrs.description ?? "");
   const [avatar, setAvatar] = useState(attrs.image ?? "");
   const [location, setLocation] = useState(attrs.location ?? "");
+  const [basedIn, setBasedIn] = useState(attrs.basedIn ?? "");
+  const [connectedVia, setConnectedVia] = useState(attrs.connectedVia ?? "");
   return (
     <form
       className="menu-surface w-80 space-y-2 p-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ title: name.trim() || attrs.handle, description: bio.trim() || null, image: avatar.trim() || null, location: location.trim() || null });
+        onSave({ title: name.trim() || attrs.handle, description: bio.trim() || null, image: avatar.trim() || null, location: location.trim() || null, basedIn: basedIn.trim() || null, connectedVia: connectedVia.trim() || null });
       }}
     >
       <input className="input h-9" placeholder="Display name" value={name} onChange={(e) => setName(e.target.value)} />
       <textarea className="input h-20 resize-none py-2" placeholder="Bio" value={bio} onChange={(e) => setBio(e.target.value)} />
       <input className="input h-9" placeholder="Location (optional)" value={location} onChange={(e) => setLocation(e.target.value)} />
+      <div className="pt-1 text-[11px] font-medium uppercase tracking-wide text-stone-400">About this account (from X)</div>
+      <input className="input h-9" placeholder="Based in, e.g. United States" value={basedIn} onChange={(e) => setBasedIn(e.target.value)} />
+      <input className="input h-9" placeholder="Connected via, e.g. China Android App" value={connectedVia} onChange={(e) => setConnectedVia(e.target.value)} />
       <input className="input h-9" placeholder="Photo URL (optional)" value={avatar} onChange={(e) => setAvatar(e.target.value)} />
       <button className="btn btn-primary h-9 w-full justify-center" type="submit">
         Update card
