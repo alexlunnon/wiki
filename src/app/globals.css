@@ -1085,6 +1085,21 @@ a.ct-open:hover {
 .ct-media video {
   object-fit: contain;
 }
+/* Whole tweet cards open the post on X */
+.tweet-link {
+  cursor: pointer;
+}
+.tweet-link .compact-tweet,
+.tweet-link .react-tweet-theme {
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.tweet-link:hover .compact-tweet {
+  border-color: #d6d3d1;
+  box-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.25);
+}
+.tweet-link:hover .react-tweet-theme {
+  --tweet-container-background-color: #fafafa;
+}
 /* Narrow spots such as table cells get a smaller card */
 .wiki-content :is(td, th) .compact-tweet {
   padding: 0.7rem;
