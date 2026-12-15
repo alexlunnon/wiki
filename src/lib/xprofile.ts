@@ -4,6 +4,7 @@ export type XProfile = {
   handle: string;
   name: string;
   bio: string | null;
+  location: string | null;
   avatar: string | null;
   banner: string | null;
   verified: boolean;
@@ -14,6 +15,7 @@ type RawUser = {
   screen_name?: string;
   name?: string;
   description?: string;
+  location?: string;
   profile_image_url_https?: string;
   profile_banner_url?: string;
   verified?: boolean;
@@ -43,6 +45,7 @@ export async function getXProfile(handle: string): Promise<XProfile> {
     handle,
     name: handle,
     bio: null,
+    location: null,
     avatar: `https://unavatar.io/x/${handle}`,
     banner: null,
     verified: false,
@@ -66,6 +69,7 @@ export async function getXProfile(handle: string): Promise<XProfile> {
       handle: user.screen_name ?? handle,
       name: user.name ?? handle,
       bio: user.description || null,
+      location: user.location?.trim() || null,
       avatar: user.profile_image_url_https?.replace("_normal", "_400x400") ?? fallback.avatar,
       banner: user.profile_banner_url ? `${user.profile_banner_url}/1500x500` : null,
       verified: Boolean(user.verified || user.is_blue_verified),

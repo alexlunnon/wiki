@@ -16,8 +16,52 @@ function Verified() {
   );
 }
 
+function Pin() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="x-profile-pin" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
+/** A small one-row author card: avatar, name, handle, location and a short bio. */
+function CompactProfile({ attrs, interactive }: { attrs: EmbedAttrs; interactive: boolean }) {
+  const handle = attrs.handle ?? "";
+  const url = attrs.url || `https://x.com/${handle}`;
+  const inner = (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="xpc-avatar" src={attrs.image || `https://unavatar.io/x/${handle}`} alt="" referrerPolicy="no-referrer" />
+      <div className="xpc-main">
+        <div className="xpc-line">
+          <span className="xpc-name">{attrs.title || handle}</span>
+          {attrs.verified ? <Verified /> : null}
+          <span className="xpc-handle">@{handle}</span>
+        </div>
+        {attrs.location ? (
+          <div className="xpc-location">
+            <Pin />
+            <span>{attrs.location}</span>
+          </div>
+        ) : null}
+        {attrs.description ? <p className="xpc-bio">{attrs.description}</p> : null}
+      </div>
+      <XLogo className="xpc-x" />
+    </>
+  );
+  return interactive ? (
+    <a className="x-profile-compact" href={url} target="_blank" rel="noopener noreferrer">
+      {inner}
+    </a>
+  ) : (
+    <div className="x-profile-compact">{inner}</div>
+  );
+}
+
 /** A curated author card for an X account. */
 export function XProfileCard({ attrs, interactive = true }: { attrs: EmbedAttrs; interactive?: boolean }) {
+  if (attrs.display !== "full") return <CompactProfile attrs={attrs} interactive={interactive} />;
   const handle = attrs.handle ?? "";
   const url = attrs.url || `https://x.com/${handle}`;
   return (
@@ -47,6 +91,12 @@ export function XProfileCard({ attrs, interactive = true }: { attrs: EmbedAttrs;
           {attrs.verified ? <Verified /> : null}
         </div>
         <div className="x-profile-handle">@{handle}</div>
+        {attrs.location ? (
+          <div className="x-profile-location">
+            <Pin />
+            <span>{attrs.location}</span>
+          </div>
+        ) : null}
         {attrs.description ? <p className="x-profile-bio">{attrs.description}</p> : null}
       </div>
     </div>
