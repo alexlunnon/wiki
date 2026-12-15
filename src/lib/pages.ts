@@ -125,3 +125,36 @@ export async function canView(page: Page) {
   if (await isAdmin()) return true;
   return hasPageAccess(page.id, page.passwordVersion);
 }
+
+export type SavePayload = {
+  title: string;
+  icon: string;
+  cover: string | null;
+  width: PageWidth;
+  /** The Tiptap document as a JSON string (ProseMirror attrs don't survive structured cloning). */
+  content: string;
+};
+
+/** Validate an editor save and write it. Throws on bad input or a missing page. */
+export async function applyPageSave(id: string, data: SavePayload) {
+  const page = await getPage(id);
+  if (!page) throw new Error("Page not found");
+  let content: JSONContent;
+  try {
+    content = JSON.parse(data.content);
+  } catch {
+    throw new Error("Invalid content");
+  }
+  if (content?.type !== "doc") throw new Error("Invalid content");
+  const updated: Page = {
+    ...page,
+    title: String(data.title ?? "").slice(0, 300),
+    icon: String(data.icon ?? "").slice(0, 16),
+    cover: data.cover && data.cover.startsWith(`/api/files/${id}/`) ? data.cover : null,
+    width: (["normal", "wide", "full"] as const).includes(data.width) ? data.width : "normal",
+    content,
+    updatedAt: new Date().toISOString(),
+  };
+  await savePage(updated);
+  return { updatedAt: updated.updatedAt };
+}
