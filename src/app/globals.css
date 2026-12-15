@@ -514,33 +514,39 @@ body {
 /* Date chips */
 .date-chip {
   --d-bg: #f5f5f4;
-  --d-fg: #44403c;
+  --d-fg: #292524;
   --d-border: #e7e5e4;
+  --d-icon: #78716c;
   display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  padding: 0.08em 0.55em 0.08em 0.45em;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4em;
+  padding: 0.05em 0.55em 0.05em 0.5em;
   margin: 0 0.05em;
-  border-radius: 999px;
+  border-radius: 0.45em;
   background: var(--d-bg);
   color: var(--d-fg);
-  border: 1px solid var(--d-border);
-  font-size: 0.86em;
-  font-weight: 550;
-  line-height: 1.5;
+  box-shadow: inset 0 0 0 1px var(--d-border);
+  font-size: 0.88em;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
   white-space: nowrap;
-  vertical-align: 0.06em;
   font-variant-numeric: tabular-nums;
   cursor: default;
-  transition: box-shadow 0.15s;
+  transition: box-shadow 0.15s, background 0.15s;
+}
+.date-chip > span {
+  white-space: nowrap;
 }
 .date-chip::before {
   content: "";
-  width: 0.95em;
-  height: 0.95em;
+  align-self: center;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.05em;
   flex: none;
-  background: currentColor;
-  opacity: 0.8;
+  background: var(--d-icon);
   -webkit-mask: var(--d-mask) center / contain no-repeat;
   mask: var(--d-mask) center / contain no-repeat;
   --d-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
@@ -548,35 +554,68 @@ body {
 .date-chip[data-kind="datetime"]::before {
   --d-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
 }
+.date-chip-day {
+  color: color-mix(in srgb, var(--d-fg) 55%, transparent);
+  margin-right: -0.1em;
+}
+.date-chip-date {
+  font-weight: 600;
+}
+.date-chip-time {
+  position: relative;
+  padding-left: 0.55em;
+}
+.date-chip-time::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.2em;
+  height: 0.2em;
+  margin-top: -0.05em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+}
+.date-chip-zone {
+  align-self: center;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--d-fg) 55%, transparent);
+}
 .date-chip-rel {
   font-weight: 450;
-  opacity: 0.65;
-  padding-left: 0.4em;
-  margin-left: 0.1em;
-  border-left: 1px solid currentColor;
-  border-left-color: color-mix(in srgb, currentColor 30%, transparent);
+  color: color-mix(in srgb, var(--d-fg) 60%, transparent);
+  padding-left: 0.5em;
+  border-left: 1px solid var(--d-border);
 }
 .date-chip[data-color="blue"] {
+  --d-icon: #3b82f6;
   --d-bg: #eff6ff;
   --d-fg: #1d4ed8;
   --d-border: #bfdbfe;
 }
 .date-chip[data-color="green"] {
+  --d-icon: #22c55e;
   --d-bg: #f0fdf4;
   --d-fg: #15803d;
   --d-border: #bbf7d0;
 }
 .date-chip[data-color="amber"] {
+  --d-icon: #f59e0b;
   --d-bg: #fffbeb;
   --d-fg: #b45309;
   --d-border: #fde68a;
 }
 .date-chip[data-color="red"] {
+  --d-icon: #ef4444;
   --d-bg: #fef2f2;
   --d-fg: #b91c1c;
   --d-border: #fecaca;
 }
 .date-chip[data-color="purple"] {
+  --d-icon: #a855f7;
   --d-bg: #faf5ff;
   --d-fg: #7e22ce;
   --d-border: #e9d5ff;
@@ -1150,6 +1189,17 @@ a.ct-open:hover {
 }
 .wiki-content :is(td, th) .date-chip {
   white-space: normal;
-  flex-wrap: wrap;
-  border-radius: 0.6rem;
+  max-width: 100%;
+  font-size: 0.8em;
+  column-gap: 0.32em;
+}
+/* In table cells keep just the essentials so the pill stays on one line */
+.wiki-content :is(td, th) :is(.date-chip-day, .date-chip-rel) {
+  display: none;
+}
+.wiki-content :is(td, th) .date-chip-time {
+  padding-left: 0;
+}
+.wiki-content :is(td, th) .date-chip-time::before {
+  display: none;
 }

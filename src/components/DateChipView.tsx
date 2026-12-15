@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  dateChipParts,
   formatDateChip,
   hasTime,
   toInstant,
@@ -20,6 +21,7 @@ function relative(value: string, tz: string) {
   }
   const diff = target - now;
   const abs = Math.abs(diff);
+  if (abs < 60_000) return "now";
   if (abs < 3_600_000) return rtf.format(Math.round(diff / 60_000), "minute");
   if (abs < 86_400_000) return rtf.format(Math.round(diff / 3_600_000), "hour");
   if (abs < 30 * 86_400_000) return rtf.format(Math.round(diff / 86_400_000), "day");
@@ -46,6 +48,7 @@ export function DateChipView({ value, tz, color }: DateAttrs) {
   }, [value, tz]);
 
   const label = formatDateChip(value, tz);
+  const parts = dateChipParts(value, tz);
   const title = [rel, local ? `Your time: ${local}` : null].filter(Boolean).join(" · ");
 
   return (
@@ -56,7 +59,16 @@ export function DateChipView({ value, tz, color }: DateAttrs) {
       dateTime={hasTime(value) ? toInstant(value, tz).toISOString() : value}
       title={title || undefined}
     >
-      <span>{label}</span>
+      {parts ? (
+        <>
+          <span className="date-chip-day">{parts.day}</span>
+          <span className="date-chip-date">{parts.date}</span>
+          {parts.time ? <span className="date-chip-time">{parts.time}</span> : null}
+          {parts.zone ? <span className="date-chip-zone">{parts.zone}</span> : null}
+        </>
+      ) : (
+        <span>{label}</span>
+      )}
       {rel ? <span className="date-chip-rel">{rel}</span> : null}
     </time>
   );
