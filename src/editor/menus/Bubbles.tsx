@@ -12,12 +12,10 @@ import {
   ArrowLeftToLine,
   ArrowRightToLine,
   ArrowUpToLine,
-  Columns2,
   ExternalLink,
   Link2Off,
   Pencil,
   RectangleHorizontal,
-  Rows2,
   Square,
   SquareDashed,
   Trash2,
@@ -504,8 +502,8 @@ export function TableBubble({ editor }: { editor: Editor }) {
           <B title="Insert row below" onClick={() => c().addRowAfter().run()}>
             <ArrowDownToLine className="size-4" />
           </B>
-          <B title="Delete row" danger onClick={() => c().deleteRow().run()}>
-            <Rows2 className="size-4" />
+          <B title="Delete this row" danger onClick={() => c().deleteRow().run()}>
+            <Trash2 className="size-3.5" /><span className="pl-1 pr-0.5 text-xs font-medium">Row</span>
           </B>
           <Sep />
           <B title="Insert column left" onClick={() => c().addColumnBefore().run()}>
@@ -514,8 +512,8 @@ export function TableBubble({ editor }: { editor: Editor }) {
           <B title="Insert column right" onClick={() => c().addColumnAfter().run()}>
             <ArrowRightToLine className="size-4" />
           </B>
-          <B title="Delete column" danger onClick={() => c().deleteColumn().run()}>
-            <Columns2 className="size-4" />
+          <B title="Delete this column" danger onClick={() => c().deleteColumn().run()}>
+            <Trash2 className="size-3.5" /><span className="pl-1 pr-0.5 text-xs font-medium">Column</span>
           </B>
           <Sep />
           <B title="Toggle header row" onClick={() => c().toggleHeaderRow().run()}>
@@ -528,8 +526,8 @@ export function TableBubble({ editor }: { editor: Editor }) {
             <Split className="size-4" />
           </B>
           <Sep />
-          <B title="Delete table" danger onClick={() => c().deleteTable().run()}>
-            <Trash2 className="size-4" />
+          <B title="Delete the whole table" danger onClick={() => c().deleteTable().run()}>
+            <Trash2 className="size-3.5" /><span className="pl-1 pr-0.5 text-xs font-medium">Table</span>
           </B>
         </div>
       ) : (
