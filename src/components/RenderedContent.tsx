@@ -131,7 +131,12 @@ export function RenderedContent({ doc }: { doc: JSONContent }) {
             });
           }
           return (
-            <SortableTable key={hashText(JSON.stringify(node.toJSON()))} enabled={sortable}>
+            <SortableTable
+              key={hashText(JSON.stringify(node.toJSON()))}
+              enabled={sortable}
+              defaultCol={typeof node.attrs.sortCol === "number" ? node.attrs.sortCol : null}
+              defaultDir={node.attrs.sortDir === "desc" ? "descending" : node.attrs.sortDir === "asc" ? "ascending" : null}
+            >
               <table>
                 <colgroup>
                   {cols.map((w, i) => (
