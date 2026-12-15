@@ -983,3 +983,53 @@ a.link-card:hover {
   color: #a8a29e;
   font-size: 0.72rem;
 }
+
+/* Sortable table headers (reading view) */
+.wiki-content th.sortable {
+  cursor: pointer;
+  user-select: none;
+  padding-right: 1.9em;
+  transition: background 0.12s;
+}
+.wiki-content th.sortable:hover {
+  background: #f1f0ef;
+}
+.wiki-content th.sortable:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: -2px;
+}
+.wiki-content th.sortable::after {
+  content: "";
+  position: absolute;
+  right: 0.7em;
+  top: 50%;
+  width: 0.7em;
+  height: 0.7em;
+  transform: translateY(-50%);
+  background: currentColor;
+  opacity: 0.25;
+  -webkit-mask: var(--sort-mask) center / contain no-repeat;
+  mask: var(--sort-mask) center / contain no-repeat;
+  --sort-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 0 10 5H0zM5 14 0 9h10z'/%3E%3C/svg%3E");
+}
+.wiki-content th.sortable:hover::after {
+  opacity: 0.5;
+}
+.wiki-content th.sortable[aria-sort="ascending"]::after,
+.wiki-content th.sortable[aria-sort="descending"]::after {
+  opacity: 0.85;
+  color: var(--accent);
+  --sort-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 3 10 9H0z'/%3E%3C/svg%3E");
+}
+.wiki-content th.sortable[aria-sort="descending"]::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+.wiki-content th.sortable[aria-sort="ascending"],
+.wiki-content th.sortable[aria-sort="descending"] {
+  color: #1c1917;
+}
+.wiki-content :is(td, th) .date-chip {
+  white-space: normal;
+  flex-wrap: wrap;
+  border-radius: 0.6rem;
+}
