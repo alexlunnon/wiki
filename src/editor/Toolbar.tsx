@@ -409,7 +409,7 @@ export function Toolbar({
         </form>
         {error ? <p className="text-xs text-red-600">{error}</p> : null}
         <p className="text-xs leading-relaxed text-stone-400">
-          Works with X posts (saved with playable video), X profiles (author cards), YouTube, Vimeo, Loom, Spotify, Figma, CodePen and Google Maps. Any other link
+          Works with X posts (saved with playable video), X profiles (author cards), Reddit, YouTube, Vimeo, Loom, Spotify, Figma, CodePen and Google Maps. Any other link
           becomes a preview card.
         </p>
       </Popover>

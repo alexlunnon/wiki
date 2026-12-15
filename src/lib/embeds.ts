@@ -131,6 +131,17 @@ export function detectEmbed(raw: string): EmbedInfo | null {
       };
   }
 
+  // Reddit posts and comments (official embed, which resizes itself)
+  if (["reddit.com", "old.reddit.com", "new.reddit.com", "np.reddit.com"].includes(host)) {
+    const m = u.pathname.match(/^\/r\/([\w]+)\/comments\/(\w+)(?:\/([^/]*))?(?:\/(\w+))?/);
+    if (m) {
+      const [, sub, post, slug, comment] = m;
+      const path = `/r/${sub}/comments/${post}/${slug || "_"}/${comment ? `${comment}/` : ""}`;
+      const q = new URLSearchParams({ embed: "true", showmedia: "true", showmore: "false", depth: "1", theme: "light", ref_source: "embed", ref: "share", utm_source: "embedv2", utm_medium: "widgets" });
+      return { ...base, kind: "iframe", provider: "Reddit", src: `https://embed.reddit.com${path}?${q}`, height: comment ? 260 : 520 };
+    }
+  }
+
   // Google Maps embed links
   if ((host === "google.com" || host === "maps.google.com") && u.pathname.startsWith("/maps/embed")) {
     return { ...base, kind: "iframe", provider: "Google Maps", src: u.toString(), aspect: "16/9" };
