@@ -23,6 +23,16 @@ export type EmbedAttrs = {
   verified: boolean | null;
   /** Saved copy of a tweet, so curated posts keep rendering even if X changes. */
   data: Record<string, unknown> | null;
+  /** Post date and engagement numbers captured when the post was inserted. */
+  stats: TweetStats | null;
+};
+
+export type TweetStats = {
+  postedAt: string | null;
+  likes: number | null;
+  replies: number | null;
+  reposts: number | null;
+  capturedAt: string;
 };
 
 declare module "@tiptap/core" {
@@ -81,6 +91,7 @@ export const Embed = Node.create({
     };
     // Too big for the DOM; lives in the JSON document only.
     out.data = { default: null, parseHTML: () => null, renderHTML: () => ({}) };
+    out.stats = { default: null, parseHTML: () => null, renderHTML: () => ({}) };
     return out;
   },
 

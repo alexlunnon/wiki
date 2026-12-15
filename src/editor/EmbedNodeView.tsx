@@ -6,6 +6,7 @@ import type { Tweet as TweetData } from "react-tweet/api";
 import { XProfileCard } from "@/components/embeds/XProfileCard";
 import type { EmbedAttrs } from "./extensions/embed";
 import { FrameEmbed } from "@/components/embeds/FrameEmbed";
+import { TweetStats } from "@/components/embeds/TweetStats";
 import { LinkCard } from "@/components/embeds/LinkCard";
 
 export function EmbedNodeView({ node, selected }: ReactNodeViewProps) {
@@ -13,6 +14,7 @@ export function EmbedNodeView({ node, selected }: ReactNodeViewProps) {
   let body;
   if (attrs.kind === "tweet" && attrs.tweetId) {
     body = (
+      <>
       <div className="tweet-embed" data-theme="light">
         {attrs.data ? (
           <EmbeddedTweet tweet={attrs.data as unknown as TweetData} />
@@ -20,6 +22,8 @@ export function EmbedNodeView({ node, selected }: ReactNodeViewProps) {
           <Tweet id={attrs.tweetId} apiUrl={`/api/tweet/${attrs.tweetId}`} />
         )}
       </div>
+        {attrs.stats ? <TweetStats stats={attrs.stats} /> : null}
+      </>
     );
   } else if (attrs.kind === "xprofile") {
     body = <XProfileCard attrs={attrs} interactive={false} />;

@@ -9,8 +9,16 @@ export async function fetchTweetSnapshot(id: string): Promise<Partial<EmbedAttrs
     if (!res.ok) return {};
     const { data } = await res.json();
     if (!data) return {};
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
     return {
       data,
+      stats: {
+        postedAt: typeof data.created_at === "string" ? data.created_at : null,
+        likes: num(data.favorite_count),
+        replies: num(data.conversation_count ?? data.reply_count),
+        reposts: num(data.retweet_count),
+        capturedAt: new Date().toISOString(),
+      },
       title: data.user?.name ? `${data.user.name} on X` : null,
       description: data.text ?? null,
       handle: data.user?.screen_name ?? null,

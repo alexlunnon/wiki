@@ -952,3 +952,34 @@ a.link-card:hover {
   color: #0f1419;
   white-space: pre-line;
 }
+
+/* Tweet engagement strip */
+.tweet-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  margin: 0.65rem auto 0 !important;
+  max-width: 34rem;
+  font-size: 0.8rem;
+  color: #536471;
+}
+.tweet-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.tweet-stat svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+.tweet-stat strong {
+  color: #0f1419;
+  font-weight: 650;
+}
+.tweet-stats-asof {
+  color: #a8a29e;
+  font-size: 0.72rem;
+}
