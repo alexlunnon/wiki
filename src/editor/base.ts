@@ -2,7 +2,7 @@ import type { AnyExtension, Extensions } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
 import { StatusLozenge } from "./extensions/status";
-import { ColoredTableCell, ColoredTableHeader } from "./extensions/table-colors";
+import { ColoredTableCell, ColoredTableHeader, SortableTableNode } from "./extensions/table-colors";
 import { FitColumnResize, FitTableView } from "./extensions/table-fit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import TextAlign from "@tiptap/extension-text-align";
@@ -33,7 +33,8 @@ export function baseExtensions(
       },
     }),
     CodeBlockLowlight.configure({ lowlight, defaultLanguage: null }),
-    TableKit.configure({ table: { resizable: false, View: FitTableView }, tableCell: false, tableHeader: false }),
+    TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
+    SortableTableNode.configure({ resizable: false, View: FitTableView }),
     ColoredTableCell,
     ColoredTableHeader,
     FitColumnResize,

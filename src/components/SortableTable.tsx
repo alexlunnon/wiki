@@ -4,6 +4,31 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Dir = "ascending" | "descending" | "none";
 
+const MONTH = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/i;
+
+/** Dates typed as text: ISO, day-first numeric (15/12/2026) or with a month name. */
+function parseTextDate(s: string): number | null {
+  if (!s || s.length > 40) return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    const t = Date.parse(s);
+    return Number.isNaN(t) ? null : t;
+  }
+  const dmy = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:[ ,T]+(\d{1,2}):(\d{2})\s*(am|pm)?)?$/i);
+  if (dmy) {
+    const [, d, m, yy, hh, mm, ap] = dmy;
+    const y = yy.length === 2 ? `20${yy}` : yy;
+    let h = hh ? Number(hh) : 0;
+    if (ap) h = (h % 12) + (ap.toLowerCase() === "pm" ? 12 : 0);
+    const t = new Date(Number(y), Number(m) - 1, Number(d), h, mm ? Number(mm) : 0).getTime();
+    return Number.isNaN(t) ? null : t;
+  }
+  if (MONTH.test(s) && /\d/.test(s)) {
+    const t = Date.parse(s.replace(/·|,|\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/gi, " ").replace(/\s+/g, " ").trim());
+    return Number.isNaN(t) ? null : t;
+  }
+  return null;
+}
+
 /** A comparable value for a cell: date chips by their real date, then numbers, then text. */
 function cellKey(cell: HTMLTableCellElement): { n: number | null; s: string } {
   const time = cell.querySelector("time[datetime]")?.getAttribute("datetime");
@@ -14,10 +39,8 @@ function cellKey(cell: HTMLTableCellElement): { n: number | null; s: string } {
   const s = (cell.textContent ?? "").trim();
   const num = s.replace(/[,\s$€£¥%]/g, "");
   if (num && /^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(num)) return { n: parseFloat(num), s };
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-    const t = Date.parse(s);
-    if (!Number.isNaN(t)) return { n: t, s };
-  }
+  const t = parseTextDate(s);
+  if (t !== null) return { n: t, s };
   return { n: null, s };
 }
 
@@ -42,7 +65,17 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
  * Click a header cell to sort the rows below it, or its funnel icon to filter
  * them. Both only change what's on screen; the saved page is untouched.
  */
-export function SortableTable({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+export function SortableTable({
+  enabled,
+  defaultCol = null,
+  defaultDir = null,
+  children,
+}: {
+  enabled: boolean;
+  defaultCol?: number | null;
+  defaultDir?: "ascending" | "descending" | null;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const clearRef = useRef<() => void>(() => {});
   const [summary, setSummary] = useState<{ shown: number; total: number } | null>(null);
@@ -59,8 +92,8 @@ export function SortableTable({ enabled, children }: { enabled: boolean; childre
     }
 
     const ths = Array.from(header.cells);
-    let active = -1;
-    let dir: Dir = "none";
+    let active = defaultCol !== null && defaultDir && defaultCol < ths.length ? defaultCol : -1;
+    let dir: Dir = active >= 0 && defaultDir ? defaultDir : "none";
 
     /* ---------------- Filtering ---------------- */
     const filters: ColFilter[] = ths.map(() => ({ text: "", excluded: new Set() }));
@@ -258,6 +291,8 @@ export function SortableTable({ enabled, children }: { enabled: boolean; childre
       return { th, onClick, onKey };
     });
 
+    if (active >= 0) apply();
+
     return () => {
       closePop();
       buttons.forEach((b) => b.remove());
@@ -276,7 +311,7 @@ export function SortableTable({ enabled, children }: { enabled: boolean; childre
         th.removeEventListener("keydown", onKey);
       }
     };
-  }, [enabled]);
+  }, [enabled, defaultCol, defaultDir]);
 
   return (
     <>

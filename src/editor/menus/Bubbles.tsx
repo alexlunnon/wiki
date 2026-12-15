@@ -28,10 +28,13 @@ import {
   StretchHorizontal,
   RefreshCw,
   PaintBucket,
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  ArrowUpDown,
   Ban,
 } from "lucide-react";
 import type { WikiImageAttrs } from "../extensions/image";
-import { CELL_COLORS, colorCells, type ColorScope } from "../extensions/table-colors";
+import { CELL_COLORS, colorCells, cycleDefaultSort, tableContext, type ColorScope } from "../extensions/table-colors";
 import { STATUS_COLORS, STATUS_PRESETS, type StatusAttrs } from "../extensions/status";
 import type { EmbedAttrs } from "../extensions/embed";
 import { CALLOUT_VARIANTS } from "../extensions/callout";
@@ -519,6 +522,21 @@ export function TableBubble({ editor }: { editor: Editor }) {
   const c = () => editor.chain().focus();
   const [paint, setPaint] = useState(false);
   const [scope, setScope] = useState<ColorScope>("cell");
+  const sortHere = useEditorState({
+    editor,
+    selector: ({ editor: e }) => {
+      const ctx = tableContext(e);
+      if (!ctx) return null;
+      const { sortCol, sortDir } = ctx.node.attrs as { sortCol: number | null; sortDir: "asc" | "desc" | null };
+      return sortCol === ctx.col && sortDir ? sortDir : null;
+    },
+  });
+  const sortTitle =
+    sortHere === "asc"
+      ? "Default sort: ascending by this column (click for descending)"
+      : sortHere === "desc"
+        ? "Default sort: descending by this column (click to turn off)"
+        : "Sort the table by this column by default";
   return (
     <BubbleMenu
       editor={editor}
@@ -586,6 +604,13 @@ export function TableBubble({ editor }: { editor: Editor }) {
             <Split className="size-4" />
           </B>
           <Sep />
+          <B
+            title={sortTitle}
+            active={sortHere !== null}
+            onClick={() => cycleDefaultSort(editor)}
+          >
+            {sortHere === "desc" ? <ArrowDownWideNarrow className="size-4" /> : sortHere === "asc" ? <ArrowUpNarrowWide className="size-4" /> : <ArrowUpDown className="size-4" />}
+          </B>
           <B title="Background colour" active={paint} onClick={() => setPaint((v) => !v)}>
             <PaintBucket className="size-4" />
           </B>

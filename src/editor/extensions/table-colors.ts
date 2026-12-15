@@ -1,4 +1,4 @@
-import { TableCell, TableHeader } from "@tiptap/extension-table";
+import { Table, TableCell, TableHeader } from "@tiptap/extension-table";
 import { CellSelection, setCellAttr } from "@tiptap/pm/tables";
 import type { Editor } from "@tiptap/core";
 
@@ -69,3 +69,55 @@ function cellAround($pos: import("@tiptap/pm/model").ResolvedPos) {
   return null;
 }
 
+
+export type TableSortDir = "asc" | "desc";
+
+/** Table with an optional default sort (column index + direction) used in view mode. */
+export const SortableTableNode = Table.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      sortCol: {
+        default: null,
+        parseHTML: (el: HTMLElement) => {
+          const v = el.getAttribute("data-sort-col");
+          return v === null ? null : Number(v);
+        },
+        renderHTML: (a: { sortCol: number | null }) => (a.sortCol === null ? {} : { "data-sort-col": String(a.sortCol) }),
+      },
+      sortDir: {
+        default: null,
+        parseHTML: (el: HTMLElement) => {
+          const v = el.getAttribute("data-sort-dir");
+          return v === "asc" || v === "desc" ? v : null;
+        },
+        renderHTML: (a: { sortDir: TableSortDir | null }) => (a.sortDir ? { "data-sort-dir": a.sortDir } : {}),
+      },
+    };
+  },
+});
+
+/** Where the cursor is: the table's position and node, and the cell's column index. */
+export function tableContext(editor: Editor) {
+  const $pos = editor.state.selection.$from;
+  let col = -1;
+  for (let d = $pos.depth; d > 0; d--) {
+    const name = $pos.node(d).type.name;
+    if (name === "tableRow" && col < 0) col = $pos.index(d);
+    if (name === "table") return { pos: $pos.before(d), node: $pos.node(d), col };
+  }
+  return null;
+}
+
+/** Cycle the default sort for the cursor's column: off → ascending → descending → off. */
+export function cycleDefaultSort(editor: Editor) {
+  const ctx = tableContext(editor);
+  if (!ctx || ctx.col < 0) return;
+  const { sortCol, sortDir } = ctx.node.attrs as { sortCol: number | null; sortDir: TableSortDir | null };
+  let next: { sortCol: number | null; sortDir: TableSortDir | null };
+  if (sortCol !== ctx.col || !sortDir) next = { sortCol: ctx.col, sortDir: "asc" };
+  else if (sortDir === "asc") next = { sortCol: ctx.col, sortDir: "desc" };
+  else next = { sortCol: null, sortDir: null };
+  editor.view.dispatch(editor.state.tr.setNodeMarkup(ctx.pos, undefined, { ...ctx.node.attrs, ...next }));
+  editor.view.focus();
+}
