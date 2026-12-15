@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Dir = "ascending" | "descending" | "none";
 
@@ -23,12 +23,29 @@ function cellKey(cell: HTMLTableCellElement): { n: number | null; s: string } {
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
+const FUNNEL =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>';
+
+const cellText = (c: HTMLTableCellElement | undefined) => (c?.textContent ?? "").replace(/\s+/g, " ").trim();
+const EMPTY = "(Empty)";
+
+type ColFilter = { text: string; excluded: Set<string> };
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
 /**
- * Click a header cell to sort the rows below it. Sorting only reorders the
- * rows on screen; the saved page is untouched.
+ * Click a header cell to sort the rows below it, or its funnel icon to filter
+ * them. Both only change what's on screen; the saved page is untouched.
  */
 export function SortableTable({ enabled, children }: { enabled: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const clearRef = useRef<() => void>(() => {});
+  const [summary, setSummary] = useState<{ shown: number; total: number } | null>(null);
 
   useEffect(() => {
     const table = ref.current?.querySelector("table");
@@ -44,6 +61,143 @@ export function SortableTable({ enabled, children }: { enabled: boolean; childre
     const ths = Array.from(header.cells);
     let active = -1;
     let dir: Dir = "none";
+
+    /* ---------------- Filtering ---------------- */
+    const filters: ColFilter[] = ths.map(() => ({ text: "", excluded: new Set() }));
+    const isActive = (f: ColFilter) => Boolean(f.text) || f.excluded.size > 0;
+    const buttons: HTMLButtonElement[] = [];
+    let pop: HTMLDivElement | null = null;
+    let popCol = -1;
+
+    const applyFilters = () => {
+      let shown = 0;
+      for (const r of original) {
+        const ok = filters.every((f, i) => {
+          if (!isActive(f)) return true;
+          const t = cellText(r.cells[i]);
+          if (f.excluded.has(t || EMPTY)) return false;
+          return !f.text || t.toLowerCase().includes(f.text.toLowerCase());
+        });
+        r.hidden = !ok;
+        if (ok) shown++;
+      }
+      buttons.forEach((b, i) => b.classList.toggle("active", isActive(filters[i])));
+      setSummary(filters.some(isActive) ? { shown, total: original.length } : null);
+    };
+
+    const closePop = () => {
+      pop?.remove();
+      pop = null;
+      popCol = -1;
+      document.removeEventListener("mousedown", onOutside, true);
+      document.removeEventListener("keydown", onEsc, true);
+      window.removeEventListener("scroll", closePop, true);
+    };
+    const onOutside = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (pop?.contains(t) || buttons.some((b) => b.contains(t))) return;
+      closePop();
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closePop();
+    };
+
+    const openPop = (col: number, anchor: HTMLElement) => {
+      if (popCol === col) return closePop();
+      closePop();
+      popCol = col;
+      const f = filters[col];
+      const counts = new Map<string, number>();
+      for (const r of original) {
+        const v = cellText(r.cells[col]) || EMPTY;
+        counts.set(v, (counts.get(v) ?? 0) + 1);
+      }
+      const values = Array.from(counts.keys()).sort((a, b) =>
+        a === EMPTY ? 1 : b === EMPTY ? -1 : collator.compare(a, b),
+      );
+
+      pop = el("div", "table-filter-pop");
+      pop.setAttribute("role", "dialog");
+      const title = el("div", "tfp-title", `Filter ${cellText(ths[col]) || "column"}`);
+      const input = el("input", "tfp-search");
+      input.type = "search";
+      input.placeholder = "Contains…";
+      input.value = f.text;
+      const list = el("div", "tfp-list");
+      const boxes: { v: string; box: HTMLInputElement; row: HTMLLabelElement }[] = [];
+      for (const v of values.slice(0, 200)) {
+        const row = el("label", "tfp-item");
+        const box = el("input");
+        box.type = "checkbox";
+        box.checked = !f.excluded.has(v);
+        box.addEventListener("change", () => {
+          if (box.checked) f.excluded.delete(v);
+          else f.excluded.add(v);
+          applyFilters();
+        });
+        const label = el("span", v === EMPTY ? "tfp-val tfp-empty" : "tfp-val", v);
+        label.title = v;
+        row.append(box, label, el("span", "tfp-count", String(counts.get(v))));
+        list.append(row);
+        boxes.push({ v, box, row });
+      }
+      const syncList = () => {
+        const q = input.value.toLowerCase();
+        for (const b of boxes) b.row.hidden = Boolean(q) && !(b.v === EMPTY ? "" : b.v).toLowerCase().includes(q);
+      };
+      input.addEventListener("input", () => {
+        f.text = input.value.trim();
+        syncList();
+        applyFilters();
+      });
+      const foot = el("div", "tfp-foot");
+      const all = el("button", "tfp-link", "Select all");
+      all.type = "button";
+      all.addEventListener("click", () => {
+        f.excluded.clear();
+        boxes.forEach((b) => (b.box.checked = true));
+        applyFilters();
+      });
+      const none = el("button", "tfp-link", "Select none");
+      none.type = "button";
+      none.addEventListener("click", () => {
+        values.forEach((v) => f.excluded.add(v));
+        boxes.forEach((b) => (b.box.checked = false));
+        applyFilters();
+      });
+      const reset = el("button", "tfp-link tfp-reset", "Clear");
+      reset.type = "button";
+      reset.addEventListener("click", () => {
+        f.text = "";
+        f.excluded.clear();
+        input.value = "";
+        boxes.forEach((b) => (b.box.checked = true));
+        syncList();
+        applyFilters();
+      });
+      foot.append(all, none, reset);
+      pop.append(title, input, list, foot);
+      document.body.append(pop);
+      syncList();
+
+      const r = anchor.getBoundingClientRect();
+      const w = pop.offsetWidth;
+      pop.style.left = `${Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))}px`;
+      pop.style.top = `${r.bottom + 6}px`;
+      input.focus();
+      document.addEventListener("mousedown", onOutside, true);
+      document.addEventListener("keydown", onEsc, true);
+      window.addEventListener("scroll", closePop, true);
+    };
+
+    clearRef.current = () => {
+      filters.forEach((f) => {
+        f.text = "";
+        f.excluded.clear();
+      });
+      closePop();
+      applyFilters();
+    };
 
     const apply = () => {
       ths.forEach((th, i) => th.setAttribute("aria-sort", i === active ? dir : "none"));
@@ -83,6 +237,18 @@ export function SortableTable({ enabled, children }: { enabled: boolean; childre
           onClick();
         }
       };
+      const btn = el("button", "th-filter");
+      btn.type = "button";
+      btn.title = "Filter this column";
+      btn.setAttribute("aria-label", "Filter this column");
+      btn.innerHTML = FUNNEL;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPop(i, btn);
+      });
+      btn.addEventListener("keydown", (e) => e.stopPropagation());
+      th.append(btn);
+      buttons.push(btn);
       th.classList.add("sortable");
       th.tabIndex = 0;
       th.setAttribute("aria-sort", "none");
@@ -93,8 +259,14 @@ export function SortableTable({ enabled, children }: { enabled: boolean; childre
     });
 
     return () => {
+      closePop();
+      buttons.forEach((b) => b.remove());
+      setSummary(null);
       // Put rows back so React's view of the DOM stays accurate.
-      for (const r of original) tbody.appendChild(r);
+      for (const r of original) {
+        r.hidden = false;
+        tbody.appendChild(r);
+      }
       for (const { th, onClick, onKey } of handlers) {
         th.classList.remove("sortable");
         th.removeAttribute("tabindex");
@@ -107,8 +279,20 @@ export function SortableTable({ enabled, children }: { enabled: boolean; childre
   }, [enabled]);
 
   return (
-    <div ref={ref} className="table-wrap">
-      {children}
-    </div>
+    <>
+      <div ref={ref} className="table-wrap">
+        {children}
+      </div>
+      {summary ? (
+        <div className="table-filter-bar">
+          <span>
+            Showing {summary.shown} of {summary.total} rows
+          </span>
+          <button type="button" onClick={() => clearRef.current()}>
+            Clear filters
+          </button>
+        </div>
+      ) : null}
+    </>
   );
 }

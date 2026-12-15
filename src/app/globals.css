@@ -1161,7 +1161,7 @@ a.ct-open:hover {
 .wiki-content th.sortable {
   cursor: pointer;
   user-select: none;
-  padding-right: 1.9em;
+  padding-right: 3.3em;
   transition: background 0.12s;
 }
 .wiki-content th.sortable:hover {
@@ -1200,6 +1200,152 @@ a.ct-open:hover {
 .wiki-content th.sortable[aria-sort="ascending"],
 .wiki-content th.sortable[aria-sort="descending"] {
   color: #1c1917;
+}
+/* Column filters (reading view) */
+.th-filter {
+  position: absolute;
+  right: 1.85em;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 0.35em;
+  color: inherit;
+  opacity: 0.3;
+  transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+.th-filter svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+.wiki-content th:hover .th-filter {
+  opacity: 0.6;
+}
+.th-filter:hover {
+  opacity: 1 !important;
+  background: rgb(0 0 0 / 0.06);
+}
+.th-filter:focus-visible {
+  outline: 2px solid #818cf8;
+  opacity: 1;
+}
+.th-filter.active {
+  opacity: 1 !important;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.th-filter.active svg {
+  fill: currentColor;
+}
+.table-filter-pop {
+  position: fixed;
+  z-index: 70;
+  width: 16rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: #fff;
+  box-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.3), 0 2px 6px rgb(0 0 0 / 0.05);
+  font-size: 0.875rem;
+  color: #292524;
+}
+.tfp-title {
+  padding: 0.1rem 0.25rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #78716c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tfp-search {
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  outline: none;
+  background: #fafaf9;
+}
+.tfp-search:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 3px rgb(129 140 248 / 0.2);
+  background: #fff;
+}
+.tfp-list {
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0.4rem -0.2rem 0;
+}
+.tfp-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.tfp-item[hidden] {
+  display: none;
+}
+.tfp-item:hover {
+  background: #f5f5f4;
+}
+.tfp-item input {
+  accent-color: var(--accent);
+  flex: none;
+}
+.tfp-val {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tfp-empty {
+  color: #a8a29e;
+  font-style: italic;
+}
+.tfp-count {
+  font-size: 0.75rem;
+  color: #a8a29e;
+  font-variant-numeric: tabular-nums;
+}
+.tfp-foot {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.tfp-link {
+  font-size: 0.78rem;
+  font-weight: 550;
+  color: #57534e;
+}
+.tfp-link:hover {
+  color: #1c1917;
+}
+.tfp-reset {
+  margin-left: auto;
+  color: var(--accent);
+}
+.wiki-content .table-wrap + .table-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  padding: 0 0.25rem;
+  font-size: 0.8rem;
+  color: #78716c;
+}
+.table-filter-bar button {
+  font-weight: 550;
+  color: var(--accent);
 }
 .wiki-content :is(td, th) .date-chip {
   white-space: normal;
