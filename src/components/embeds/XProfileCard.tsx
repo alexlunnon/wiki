@@ -47,7 +47,16 @@ function Device() {
 function ProfileMeta({ attrs, className }: { attrs: EmbedAttrs; className: string }) {
   const items = [
     attrs.location ? { icon: <Pin />, text: attrs.location, title: "Location" } : null,
-    attrs.basedIn ? { icon: <Globe />, text: `Based in ${attrs.basedIn}`, title: "Account based in" } : null,
+    attrs.basedIn
+      ? {
+          icon: <Globe />,
+          text: `Based in ${attrs.basedIn}`,
+          title: attrs.proxy
+            ? "Country or region may not be accurate: X says this account may have used a proxy, such as a VPN."
+            : "Account based in",
+          warn: Boolean(attrs.proxy),
+        }
+      : null,
     attrs.connectedVia ? { icon: <Device />, text: attrs.connectedVia, title: "Connected via" } : null,
   ].filter((x) => x !== null);
   if (!items.length) return null;
@@ -57,6 +66,11 @@ function ProfileMeta({ attrs, className }: { attrs: EmbedAttrs; className: strin
         <span key={it.title} className="x-meta-item" title={it.title}>
           {it.icon}
           <span>{it.text}</span>
+          {"warn" in it && it.warn ? (
+            <span className="x-proxy-flag" aria-label="May use a VPN or proxy">
+              !
+            </span>
+          ) : null}
         </span>
       ))}
     </div>

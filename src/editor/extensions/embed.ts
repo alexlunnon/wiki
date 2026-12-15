@@ -26,6 +26,8 @@ export type EmbedAttrs = {
   basedIn: string | null;
   /** From X's "About this account": how the account connects, e.g. "Australia App Store". */
   connectedVia: string | null;
+  /** X flags the country as possibly inaccurate (VPN or proxy). */
+  proxy: boolean | null;
   verified: boolean | null;
   /** Saved copy of a tweet, so curated posts keep rendering even if X changes. */
   data: Record<string, unknown> | null;
@@ -71,6 +73,7 @@ const ATTRS: (keyof EmbedAttrs)[] = [
   "location",
   "basedIn",
   "connectedVia",
+  "proxy",
   "verified",
   "display",
 ];
@@ -96,6 +99,11 @@ export const Embed = Node.create({
         renderHTML: () => ({}),
       };
     }
+    out.proxy = {
+      default: null,
+      parseHTML: (el) => el.getAttribute("data-proxy") === "true",
+      renderHTML: () => ({}),
+    };
     out.verified = {
       default: null,
       parseHTML: (el) => el.getAttribute("data-verified") === "true",
