@@ -25,6 +25,8 @@ export type EmbedAttrs = {
   data: Record<string, unknown> | null;
   /** Post date and engagement numbers captured when the post was inserted. */
   stats: TweetStats | null;
+  /** How a saved X post is shown: a short card, or X's full post layout. */
+  display: "compact" | "full" | null;
 };
 
 export type TweetStats = {
@@ -61,6 +63,7 @@ const ATTRS: (keyof EmbedAttrs)[] = [
   "handle",
   "banner",
   "verified",
+  "display",
 ];
 
 /** Tweets, videos, iframes and link cards. */
