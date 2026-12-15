@@ -528,12 +528,25 @@ export function TableBubble({ editor }: { editor: Editor }) {
         e.isActive("table") && !(state.selection instanceof NodeSelection)
       }
       getReferencedVirtualElement={() => {
+        // Anchor to the current row (spanning the table's width), so the bar
+        // stays next to where you're editing in long tables.
         const { view, state } = editor;
         const $pos = state.selection.$from;
+        let row: HTMLElement | null = null;
         for (let d = $pos.depth; d > 0; d--) {
-          if ($pos.node(d).type.name === "table") {
-            const dom = view.nodeDOM($pos.before(d)) as HTMLElement | null;
-            if (dom) return { getBoundingClientRect: () => dom.getBoundingClientRect() };
+          const name = $pos.node(d).type.name;
+          if (name === "tableRow" && !row) row = view.nodeDOM($pos.before(d)) as HTMLElement | null;
+          if (name === "table") {
+            const table = view.nodeDOM($pos.before(d)) as HTMLElement | null;
+            if (!table) return null;
+            return {
+              getBoundingClientRect: () => {
+                const t = table.getBoundingClientRect();
+                if (!row?.isConnected) return t;
+                const r = row.getBoundingClientRect();
+                return new DOMRect(t.left, r.top, t.width, r.height);
+              },
+            };
           }
         }
         return null;
