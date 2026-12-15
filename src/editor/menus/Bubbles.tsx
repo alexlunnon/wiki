@@ -208,19 +208,19 @@ export function EmbedBubble({ editor }: { editor: Editor }) {
           <Sep />
           {attrs.kind === "tweet" || attrs.kind === "xprofile" ? (
             <>
-              {attrs.kind === "tweet" && attrs.data ? (
+              {(attrs.kind === "tweet" && attrs.data) || attrs.kind === "xprofile" ? (
                 <>
                   <B title="Short card" active={attrs.display !== "full"} onClick={() => up({ display: "compact" })}>
                     <span className="px-1">Compact</span>
                   </B>
-                  <B title="X's full post layout" active={attrs.display === "full"} onClick={() => up({ display: "full" })}>
-                    <span className="px-1">Full post</span>
+                  <B title={attrs.kind === "tweet" ? "X's full post layout" : "Full card with banner"} active={attrs.display === "full"} onClick={() => up({ display: "full" })}>
+                    <span className="px-1">{attrs.kind === "tweet" ? "Full post" : "Full"}</span>
                   </B>
                   <Sep />
                 </>
               ) : null}
               {attrs.kind === "xprofile" ? (
-                <B title="Edit name, bio and photo" active={editingCard} onClick={() => setEditingCard((v) => !v)}>
+                <B title="Edit name, bio, location and photo" active={editingCard} onClick={() => setEditingCard((v) => !v)}>
                   <Pencil className="size-4" />
                 </B>
               ) : null}
@@ -288,16 +288,18 @@ function ProfileEditor({ attrs, onSave }: { attrs: EmbedAttrs; onSave: (a: Parti
   const [name, setName] = useState(attrs.title ?? "");
   const [bio, setBio] = useState(attrs.description ?? "");
   const [avatar, setAvatar] = useState(attrs.image ?? "");
+  const [location, setLocation] = useState(attrs.location ?? "");
   return (
     <form
       className="menu-surface w-80 space-y-2 p-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ title: name.trim() || attrs.handle, description: bio.trim() || null, image: avatar.trim() || null });
+        onSave({ title: name.trim() || attrs.handle, description: bio.trim() || null, image: avatar.trim() || null, location: location.trim() || null });
       }}
     >
       <input className="input h-9" placeholder="Display name" value={name} onChange={(e) => setName(e.target.value)} />
       <textarea className="input h-20 resize-none py-2" placeholder="Bio" value={bio} onChange={(e) => setBio(e.target.value)} />
+      <input className="input h-9" placeholder="Location (optional)" value={location} onChange={(e) => setLocation(e.target.value)} />
       <input className="input h-9" placeholder="Photo URL (optional)" value={avatar} onChange={(e) => setAvatar(e.target.value)} />
       <button className="btn btn-primary h-9 w-full justify-center" type="submit">
         Update card

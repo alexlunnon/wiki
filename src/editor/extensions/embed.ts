@@ -20,12 +20,14 @@ export type EmbedAttrs = {
   /** X handle for author cards. */
   handle: string | null;
   banner: string | null;
+  /** Author location shown on X profile cards. */
+  location: string | null;
   verified: boolean | null;
   /** Saved copy of a tweet, so curated posts keep rendering even if X changes. */
   data: Record<string, unknown> | null;
   /** Post date and engagement numbers captured when the post was inserted. */
   stats: TweetStats | null;
-  /** How a saved X post is shown: a short card, or X's full post layout. */
+  /** How a saved X post or author card is shown: a short card, or the full layout. */
   display: "compact" | "full" | null;
 };
 
@@ -62,6 +64,7 @@ const ATTRS: (keyof EmbedAttrs)[] = [
   "favicon",
   "handle",
   "banner",
+  "location",
   "verified",
   "display",
 ];

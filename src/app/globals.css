@@ -126,7 +126,7 @@ body {
   opacity: 1;
 }
 
-.wiki-content a:not(.link-card):not(.heading-anchor):not(.react-tweet-theme a):not(.x-profile a) {
+.wiki-content a:not(.link-card):not(.heading-anchor):not(.react-tweet-theme a):not(.x-profile a):not(.x-profile-compact) {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-color: #c7d2fe;
@@ -134,7 +134,7 @@ body {
   text-decoration-thickness: 1.5px;
   transition: text-decoration-color 0.15s;
 }
-.wiki-content a:not(.link-card):not(.heading-anchor):not(.react-tweet-theme a):not(.x-profile a):hover {
+.wiki-content a:not(.link-card):not(.heading-anchor):not(.react-tweet-theme a):not(.x-profile a):not(.x-profile-compact):hover {
   text-decoration-color: currentColor;
 }
 
@@ -989,6 +989,104 @@ a.link-card:hover {
   line-height: 1.5;
   color: #0f1419;
   white-space: pre-line;
+}
+
+.x-profile-location {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: #536471;
+}
+.x-profile-pin {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
+
+/* Compact X author card */
+.x-profile-compact {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  color: #0f1419 !important;
+  text-decoration: none !important;
+  line-height: 1.35;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+a.x-profile-compact:hover {
+  border-color: #d6d3d1;
+  box-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.25);
+}
+.xpc-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #f5f5f4;
+  margin: 0 !important;
+}
+.xpc-main {
+  min-width: 0;
+  flex: 1;
+}
+.xpc-line {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.95rem;
+}
+.xpc-name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xpc-handle {
+  color: #536471;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xpc-location {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.1rem;
+  font-size: 0.82rem;
+  color: #536471;
+}
+.xpc-location span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xpc-bio {
+  margin: 0.3rem 0 0 !important;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #0f1419;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.xpc-x {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  margin-top: 0.2rem;
+  color: #0f1419;
 }
 
 /* Tweet engagement strip */
