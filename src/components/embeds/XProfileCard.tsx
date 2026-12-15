@@ -67,9 +67,11 @@ function ProfileMeta({ attrs, className }: { attrs: EmbedAttrs; className: strin
           {it.icon}
           <span>{it.text}</span>
           {"warn" in it && it.warn ? (
-            <span className="x-proxy-flag" aria-label="May use a VPN or proxy">
-              !
-            </span>
+            <svg viewBox="0 0 24 24" className="x-proxy-flag" role="img" aria-label="May use a VPN or proxy" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
+            </svg>
           ) : null}
         </span>
       ))}
