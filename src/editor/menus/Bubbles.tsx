@@ -27,8 +27,11 @@ import {
   Minimize2,
   StretchHorizontal,
   RefreshCw,
+  PaintBucket,
+  Ban,
 } from "lucide-react";
 import type { WikiImageAttrs } from "../extensions/image";
+import { CELL_COLORS, colorCells, type ColorScope } from "../extensions/table-colors";
 import { STATUS_COLORS, STATUS_PRESETS, type StatusAttrs } from "../extensions/status";
 import type { EmbedAttrs } from "../extensions/embed";
 import { CALLOUT_VARIANTS } from "../extensions/callout";
@@ -474,10 +477,13 @@ export function StatusBubble({ editor }: { editor: Editor }) {
 export function TableBubble({ editor }: { editor: Editor }) {
   const show = useEditorState({ editor, selector: ({ editor: e }) => e.isActive("table") });
   const c = () => editor.chain().focus();
+  const [paint, setPaint] = useState(false);
+  const [scope, setScope] = useState<ColorScope>("cell");
   return (
     <BubbleMenu
       editor={editor}
       pluginKey="tableBubble"
+      style={{ zIndex: 35 }}
       shouldShow={({ editor: e, state }) =>
         e.isActive("table") && !(state.selection instanceof NodeSelection)
       }
@@ -492,9 +498,10 @@ export function TableBubble({ editor }: { editor: Editor }) {
         }
         return null;
       }}
-      options={{ placement: "top", offset: 8, flip: true }}
+      options={{ placement: "top", offset: 8, flip: { padding: { top: 128 } } }}
     >
       {show ? (
+        <div className="flex flex-col items-start gap-1">
         <div className={bar}>
           <B title="Insert row above" onClick={() => c().addRowBefore().run()}>
             <ArrowUpToLine className="size-4" />
@@ -526,9 +533,58 @@ export function TableBubble({ editor }: { editor: Editor }) {
             <Split className="size-4" />
           </B>
           <Sep />
+          <B title="Background colour" active={paint} onClick={() => setPaint((v) => !v)}>
+            <PaintBucket className="size-4" />
+          </B>
+          <Sep />
           <B title="Delete the whole table" danger onClick={() => c().deleteTable().run()}>
             <Trash2 className="size-3.5" /><span className="pl-1 pr-0.5 text-xs font-medium">Table</span>
           </B>
+        </div>
+        {paint ? (
+          <div className="menu-surface flex items-center gap-2 p-2">
+            <div className="flex rounded-lg bg-stone-100 p-0.5 text-xs font-medium">
+              {(["cell", "row", "column"] as const).map((sc) => (
+                <button
+                  key={sc}
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setScope(sc)}
+                  title={`Colour this ${sc}`}
+                  aria-pressed={scope === sc}
+                  data-scope={sc}
+                  className={`rounded-md px-2 py-1 capitalize transition ${scope === sc ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}
+                >
+                  {sc}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5">
+              {CELL_COLORS.map((col) => (
+                <button
+                  key={col.key}
+                  type="button"
+                  title={`${col.label} ${scope}`}
+                  aria-label={`${col.label} ${scope}`}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => colorCells(editor, scope, col.key)}
+                  className="size-5 rounded-full ring-1 ring-black/10 transition hover:scale-110"
+                  style={{ background: col.swatch }}
+                />
+              ))}
+              <button
+                type="button"
+                title={`Clear ${scope} colour`}
+                aria-label={`Clear ${scope} colour`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => colorCells(editor, scope, null)}
+                className="grid size-5 place-items-center rounded-full text-stone-400 ring-1 ring-black/10 transition hover:scale-110 hover:text-stone-600"
+              >
+                <Ban className="size-3.5" />
+              </button>
+            </div>
+          </div>
+        ) : null}
         </div>
       ) : (
         <div />
