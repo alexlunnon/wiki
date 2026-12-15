@@ -32,7 +32,7 @@ export function EmbedView({ attrs }: { attrs: EmbedAttrs }) {
   } else if (attrs.kind === "xprofile") {
     body = <XProfileCard attrs={attrs} />;
   } else if (attrs.kind === "video" || attrs.kind === "iframe") {
-    body = <FrameEmbed attrs={attrs} />;
+    body = <FrameEmbed attrs={JSON.parse(JSON.stringify(attrs)) as EmbedAttrs} />;
   } else {
     body = <LinkCard attrs={attrs} />;
   }
