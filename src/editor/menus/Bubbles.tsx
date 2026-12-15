@@ -293,6 +293,21 @@ function ProfileEditor({ attrs, onSave }: { attrs: EmbedAttrs; onSave: (a: Parti
   const [location, setLocation] = useState(attrs.location ?? "");
   const [basedIn, setBasedIn] = useState(attrs.basedIn ?? "");
   const [connectedVia, setConnectedVia] = useState(attrs.connectedVia ?? "");
+  const [lookup, setLookup] = useState<"idle" | "busy" | "none" | "nokey">("idle");
+  const lookUpAbout = async () => {
+    if (!attrs.handle) return;
+    setLookup("busy");
+    try {
+      const res = await fetch(`/api/x-about/${attrs.handle}`);
+      const j = (await res.json()) as { basedIn: string | null; connectedVia: string | null; available: boolean };
+      if (!j.available) return setLookup("nokey");
+      if (j.basedIn) setBasedIn(j.basedIn);
+      if (j.connectedVia) setConnectedVia(j.connectedVia);
+      setLookup(j.basedIn || j.connectedVia ? "idle" : "none");
+    } catch {
+      setLookup("none");
+    }
+  };
   return (
     <form
       className="menu-surface w-80 space-y-2 p-3"
@@ -304,7 +319,22 @@ function ProfileEditor({ attrs, onSave }: { attrs: EmbedAttrs; onSave: (a: Parti
       <input className="input h-9" placeholder="Display name" value={name} onChange={(e) => setName(e.target.value)} />
       <textarea className="input h-20 resize-none py-2" placeholder="Bio" value={bio} onChange={(e) => setBio(e.target.value)} />
       <input className="input h-9" placeholder="Location (optional)" value={location} onChange={(e) => setLocation(e.target.value)} />
-      <div className="pt-1 text-[11px] font-medium uppercase tracking-wide text-stone-400">About this account (from X)</div>
+      <div className="flex items-center justify-between pt-1">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-stone-400">About this account</span>
+        <button
+          type="button"
+          onClick={lookUpAbout}
+          disabled={lookup === "busy" || !attrs.handle}
+          className="text-xs font-medium text-indigo-600 hover:text-indigo-800 disabled:text-stone-400"
+        >
+          {lookup === "busy" ? "Looking up…" : "Look up on X"}
+        </button>
+      </div>
+      {lookup === "nokey" ? (
+        <p className="text-xs text-stone-500">Auto-fill needs a SORSA_API_KEY in Vercel. You can still type these in.</p>
+      ) : lookup === "none" ? (
+        <p className="text-xs text-stone-500">X didn&apos;t return these for this account.</p>
+      ) : null}
       <input className="input h-9" placeholder="Based in, e.g. United States" value={basedIn} onChange={(e) => setBasedIn(e.target.value)} />
       <input className="input h-9" placeholder="Connected via, e.g. China Android App" value={connectedVia} onChange={(e) => setConnectedVia(e.target.value)} />
       <input className="input h-9" placeholder="Photo URL (optional)" value={avatar} onChange={(e) => setAvatar(e.target.value)} />

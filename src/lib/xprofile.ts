@@ -5,6 +5,10 @@ export type XProfile = {
   name: string;
   bio: string | null;
   location: string | null;
+  /** X "About this account": country the account is based in. */
+  basedIn: string | null;
+  /** X "About this account": how it connects, e.g. "Australia App Store". */
+  connectedVia: string | null;
   avatar: string | null;
   banner: string | null;
   verified: boolean;
@@ -35,17 +39,52 @@ function findUser(node: unknown, handle: string, depth = 0): RawUser | null {
   return null;
 }
 
+export type XAbout = { basedIn: string | null; connectedVia: string | null; available: boolean };
+
+/**
+ * X's "About this account" details. X only shows these to signed-in users and
+ * not in its public API, so this uses the Sorsa lookup API when SORSA_API_KEY
+ * is set. Without a key it returns nothing and the fields stay hand-editable.
+ */
+export async function getXAbout(handle: string): Promise<XAbout> {
+  const key = process.env.SORSA_API_KEY;
+  const none: XAbout = { basedIn: null, connectedVia: null, available: Boolean(key) };
+  if (!key) return none;
+  try {
+    const res = await fetch(`https://api.sorsa.io/v3/about?username=${encodeURIComponent(handle)}`, {
+      signal: AbortSignal.timeout(8000),
+      headers: { ApiKey: key, Accept: "application/json" },
+    });
+    if (!res.ok) return none;
+    const j = (await res.json()) as { country?: string | null; source?: string | null };
+    const clean = (v: string | null | undefined) => {
+      const t = v?.trim();
+      return t && t.toLowerCase() !== "unknown" ? t : null;
+    };
+    return { basedIn: clean(j.country), connectedVia: clean(j.source), available: true };
+  } catch {
+    return none;
+  }
+}
+
 /**
  * Best-effort public profile lookup via X's embed (syndication) timeline.
  * X doesn't offer a free official API for this, so it can fail; the editor
  * then falls back to a card you can fill in by hand.
  */
 export async function getXProfile(handle: string): Promise<XProfile> {
+  const [profile, about] = await Promise.all([getXPublicProfile(handle), getXAbout(handle)]);
+  return { ...profile, basedIn: about.basedIn, connectedVia: about.connectedVia };
+}
+
+async function getXPublicProfile(handle: string): Promise<XProfile> {
   const fallback: XProfile = {
     handle,
     name: handle,
     bio: null,
     location: null,
+    basedIn: null,
+    connectedVia: null,
     avatar: `https://unavatar.io/x/${handle}`,
     banner: null,
     verified: false,
@@ -70,6 +109,8 @@ export async function getXProfile(handle: string): Promise<XProfile> {
       name: user.name ?? handle,
       bio: user.description || null,
       location: user.location?.trim() || null,
+      basedIn: null,
+      connectedVia: null,
       avatar: user.profile_image_url_https?.replace("_normal", "_400x400") ?? fallback.avatar,
       banner: user.profile_banner_url ? `${user.profile_banner_url}/1500x500` : null,
       verified: Boolean(user.verified || user.is_blue_verified),
