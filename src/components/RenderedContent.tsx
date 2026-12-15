@@ -8,8 +8,15 @@ import { DateChipView } from "./DateChipView";
 import type { DateAttrs } from "@/editor/extensions/date";
 import type { EmbedAttrs } from "@/editor/extensions/embed";
 import { EmbedView } from "./embeds/EmbedView";
+import { SortableTable } from "./SortableTable";
 
 export type TocItem = { id: string; text: string; level: number };
+
+function hashText(s: string) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
 
 export function slugify(text: string) {
   return (
@@ -119,8 +126,15 @@ export function RenderedContent({ doc }: { doc: JSONContent }) {
             const span = cell.attrs.colspan ?? 1;
             for (let i = 0; i < span; i++) cols.push(cell.attrs.colwidth?.[i] ?? null);
           });
+          let sortable = false;
+          if (firstRow && node.childCount >= 3) {
+            sortable = true;
+            firstRow.forEach((cell) => {
+              if (cell.type.name !== "tableHeader") sortable = false;
+            });
+          }
           return (
-            <div className="table-wrap">
+            <SortableTable key={hashText(JSON.stringify(node.toJSON()))} enabled={sortable}>
               <table>
                 <colgroup>
                   {cols.map((w, i) => (
@@ -129,7 +143,7 @@ export function RenderedContent({ doc }: { doc: JSONContent }) {
                 </colgroup>
                 <tbody>{children}</tbody>
               </table>
-            </div>
+            </SortableTable>
           );
         },
       },
