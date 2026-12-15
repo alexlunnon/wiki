@@ -22,6 +22,10 @@ export type EmbedAttrs = {
   banner: string | null;
   /** Author location shown on X profile cards. */
   location: string | null;
+  /** From X's "About this account": the country the account is based in. */
+  basedIn: string | null;
+  /** From X's "About this account": how the account connects, e.g. "Australia App Store". */
+  connectedVia: string | null;
   verified: boolean | null;
   /** Saved copy of a tweet, so curated posts keep rendering even if X changes. */
   data: Record<string, unknown> | null;
@@ -65,6 +69,8 @@ const ATTRS: (keyof EmbedAttrs)[] = [
   "handle",
   "banner",
   "location",
+  "basedIn",
+  "connectedVia",
   "verified",
   "display",
 ];

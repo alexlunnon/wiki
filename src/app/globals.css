@@ -1141,7 +1141,19 @@ a.x-profile-compact:hover {
   font-size: 0.82rem;
   color: #536471;
 }
-.xpc-location span {
+.xpc-location,
+.x-profile-location {
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  row-gap: 0.1rem;
+}
+.x-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.x-meta-item span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
