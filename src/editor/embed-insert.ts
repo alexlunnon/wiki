@@ -42,6 +42,8 @@ export async function fetchProfile(handle: string): Promise<Partial<EmbedAttrs>>
       image: p.avatar ?? null,
       banner: p.banner ?? null,
       location: p.location ?? null,
+      basedIn: p.basedIn ?? null,
+      connectedVia: p.connectedVia ?? null,
       verified: Boolean(p.verified),
     };
   } catch {
