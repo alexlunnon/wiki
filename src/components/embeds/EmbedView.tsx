@@ -6,6 +6,7 @@ import { FrameEmbed } from "./FrameEmbed";
 import { TweetStats } from "@/components/embeds/TweetStats";
 import { CompactTweet } from "@/components/embeds/CompactTweet";
 import { LinkCard } from "./LinkCard";
+import { TweetLink } from "./TweetLink";
 import { XProfileCard } from "./XProfileCard";
 
 /** Server-rendered embed for the page viewer. */
@@ -14,7 +15,7 @@ export function EmbedView({ attrs }: { attrs: EmbedAttrs }) {
   if (attrs.kind === "tweet" && attrs.tweetId) {
     body = (
       <>
-      <div className="tweet-embed" data-theme="light">
+      <TweetLink url={attrs.url || `https://x.com/${attrs.handle || "i"}/status/${attrs.tweetId}`}>
         {attrs.data && attrs.display !== "full" ? (
           <CompactTweet attrs={attrs} />
         ) : attrs.data ? (
@@ -24,7 +25,7 @@ export function EmbedView({ attrs }: { attrs: EmbedAttrs }) {
             <Tweet id={attrs.tweetId} />
           </Suspense>
         )}
-      </div>
+      </TweetLink>
         {attrs.stats ? <TweetStats stats={attrs.stats} /> : null}
       </>
     );
