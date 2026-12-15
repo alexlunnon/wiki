@@ -208,6 +208,17 @@ export function EmbedBubble({ editor }: { editor: Editor }) {
           <Sep />
           {attrs.kind === "tweet" || attrs.kind === "xprofile" ? (
             <>
+              {attrs.kind === "tweet" && attrs.data ? (
+                <>
+                  <B title="Short card" active={attrs.display !== "full"} onClick={() => up({ display: "compact" })}>
+                    <span className="px-1">Compact</span>
+                  </B>
+                  <B title="X's full post layout" active={attrs.display === "full"} onClick={() => up({ display: "full" })}>
+                    <span className="px-1">Full post</span>
+                  </B>
+                  <Sep />
+                </>
+              ) : null}
               {attrs.kind === "xprofile" ? (
                 <B title="Edit name, bio and photo" active={editingCard} onClick={() => setEditingCard((v) => !v)}>
                   <Pencil className="size-4" />

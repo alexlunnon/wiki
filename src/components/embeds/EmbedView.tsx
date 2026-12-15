@@ -4,6 +4,7 @@ import type { Tweet as TweetData } from "react-tweet/api";
 import type { EmbedAttrs } from "@/editor/extensions/embed";
 import { FrameEmbed } from "./FrameEmbed";
 import { TweetStats } from "@/components/embeds/TweetStats";
+import { CompactTweet } from "@/components/embeds/CompactTweet";
 import { LinkCard } from "./LinkCard";
 import { XProfileCard } from "./XProfileCard";
 
@@ -14,7 +15,9 @@ export function EmbedView({ attrs }: { attrs: EmbedAttrs }) {
     body = (
       <>
       <div className="tweet-embed" data-theme="light">
-        {attrs.data ? (
+        {attrs.data && attrs.display !== "full" ? (
+          <CompactTweet attrs={attrs} />
+        ) : attrs.data ? (
           <EmbeddedTweet tweet={attrs.data as unknown as TweetData} />
         ) : (
           <Suspense fallback={<LinkCard attrs={attrs} />}>

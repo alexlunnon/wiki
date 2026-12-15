@@ -7,6 +7,7 @@ import { XProfileCard } from "@/components/embeds/XProfileCard";
 import type { EmbedAttrs } from "./extensions/embed";
 import { FrameEmbed } from "@/components/embeds/FrameEmbed";
 import { TweetStats } from "@/components/embeds/TweetStats";
+import { CompactTweet } from "@/components/embeds/CompactTweet";
 import { LinkCard } from "@/components/embeds/LinkCard";
 
 export function EmbedNodeView({ node, selected }: ReactNodeViewProps) {
@@ -16,7 +17,9 @@ export function EmbedNodeView({ node, selected }: ReactNodeViewProps) {
     body = (
       <>
       <div className="tweet-embed" data-theme="light">
-        {attrs.data ? (
+        {attrs.data && attrs.display !== "full" ? (
+          <CompactTweet attrs={attrs} interactive={false} />
+        ) : attrs.data ? (
           <EmbeddedTweet tweet={attrs.data as unknown as TweetData} />
         ) : (
           <Tweet id={attrs.tweetId} apiUrl={`/api/tweet/${attrs.tweetId}`} />
