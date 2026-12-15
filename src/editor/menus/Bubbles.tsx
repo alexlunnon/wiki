@@ -293,6 +293,7 @@ function ProfileEditor({ attrs, onSave }: { attrs: EmbedAttrs; onSave: (a: Parti
   const [location, setLocation] = useState(attrs.location ?? "");
   const [basedIn, setBasedIn] = useState(attrs.basedIn ?? "");
   const [connectedVia, setConnectedVia] = useState(attrs.connectedVia ?? "");
+  const [proxy, setProxy] = useState(Boolean(attrs.proxy));
   const [lookup, setLookup] = useState<"idle" | "busy" | "none" | "nokey">("idle");
   const lookUpAbout = async () => {
     if (!attrs.handle) return;
@@ -313,7 +314,7 @@ function ProfileEditor({ attrs, onSave }: { attrs: EmbedAttrs; onSave: (a: Parti
       className="menu-surface w-80 space-y-2 p-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ title: name.trim() || attrs.handle, description: bio.trim() || null, image: avatar.trim() || null, location: location.trim() || null, basedIn: basedIn.trim() || null, connectedVia: connectedVia.trim() || null });
+        onSave({ title: name.trim() || attrs.handle, description: bio.trim() || null, image: avatar.trim() || null, location: location.trim() || null, basedIn: basedIn.trim() || null, connectedVia: connectedVia.trim() || null, proxy });
       }}
     >
       <input className="input h-9" placeholder="Display name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -337,6 +338,10 @@ function ProfileEditor({ attrs, onSave }: { attrs: EmbedAttrs; onSave: (a: Parti
       ) : null}
       <input className="input h-9" placeholder="Based in, e.g. United States" value={basedIn} onChange={(e) => setBasedIn(e.target.value)} />
       <input className="input h-9" placeholder="Connected via, e.g. China Android App" value={connectedVia} onChange={(e) => setConnectedVia(e.target.value)} />
+      <label className="flex cursor-pointer items-center justify-between gap-2 text-sm text-stone-600">
+        <span>May use a VPN or proxy</span>
+        <input type="checkbox" className="size-4 accent-amber-500" checked={proxy} onChange={(e) => setProxy(e.target.checked)} />
+      </label>
       <input className="input h-9" placeholder="Photo URL (optional)" value={avatar} onChange={(e) => setAvatar(e.target.value)} />
       <button className="btn btn-primary h-9 w-full justify-center" type="submit">
         Update card
