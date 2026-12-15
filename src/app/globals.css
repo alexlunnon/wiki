@@ -1330,6 +1330,27 @@ a.ct-open:hover {
   display: none;
 }
 
+/* Cell background colours */
+.wiki-content :is(td, th)[data-bg] {
+  background: var(--cell-bg) !important;
+}
+.wiki-content [data-bg="grey"] { --cell-bg: #f3f2f1; }
+.wiki-content [data-bg="red"] { --cell-bg: #fdecec; }
+.wiki-content [data-bg="orange"] { --cell-bg: #fff1e6; }
+.wiki-content [data-bg="yellow"] { --cell-bg: #fefbe0; }
+.wiki-content [data-bg="green"] { --cell-bg: #eafaf0; }
+.wiki-content [data-bg="teal"] { --cell-bg: #e6faf7; }
+.wiki-content [data-bg="blue"] { --cell-bg: #ebf3ff; }
+.wiki-content [data-bg="purple"] { --cell-bg: #f5effe; }
+.wiki-content th[data-bg="grey"] { --cell-bg: #e9e7e5; }
+.wiki-content th[data-bg="red"] { --cell-bg: #fbdada; }
+.wiki-content th[data-bg="orange"] { --cell-bg: #fee3cc; }
+.wiki-content th[data-bg="yellow"] { --cell-bg: #fdf4bf; }
+.wiki-content th[data-bg="green"] { --cell-bg: #d5f5e1; }
+.wiki-content th[data-bg="teal"] { --cell-bg: #cdf5ef; }
+.wiki-content th[data-bg="blue"] { --cell-bg: #d9e8ff; }
+.wiki-content th[data-bg="purple"] { --cell-bg: #ebdffd; }
+
 /* Sortable table headers (reading view) */
 .wiki-content th.sortable {
   cursor: pointer;
