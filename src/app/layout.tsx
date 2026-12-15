@@ -5,8 +5,7 @@ import "react-tweet/theme.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Wiki", template: "%s · Wiki" },
-  description: "A beautiful place to write things down.",
+  title: { default: "Pages", template: "%s" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

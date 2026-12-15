@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { PenLine } from "lucide-react";
 import { PasswordForm } from "@/components/PasswordForm";
 import { adminPassword, isAdmin } from "@/lib/auth";
 import { login } from "../actions";
@@ -16,11 +15,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="grid min-h-dvh place-items-center bg-gradient-to-b from-stone-50 to-white px-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
-            <PenLine className="size-5" />
-          </div>
           <h1 className="text-xl font-semibold tracking-tight">Sign in to edit</h1>
-          <p className="mt-1 text-sm text-stone-500">Enter the editor password for this wiki.</p>
+          <p className="mt-1 text-sm text-stone-500">Enter the editor password.</p>
         </div>
         <div className="menu-surface p-5">
           {configured ? (
