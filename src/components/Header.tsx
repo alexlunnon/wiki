@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, LogIn, LogOut, Plus } from "lucide-react";
+import { House, LogIn, LogOut, Plus } from "lucide-react";
 import { logout, newPage } from "@/app/actions";
 import type { ReactNode } from "react";
 
@@ -15,11 +15,13 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-white/80 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-stone-900">
-          <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
-            <BookOpen className="size-4" />
-          </span>
-          Wiki
+        <Link
+          href="/"
+          aria-label="All pages"
+          title="All pages"
+          className="grid size-8 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+        >
+          <House className="size-4" />
         </Link>
         <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
         {admin ? (

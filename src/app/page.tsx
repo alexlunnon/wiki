@@ -49,7 +49,7 @@ export default async function Home() {
             <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-white shadow-sm ring-1 ring-stone-200">
               <FileText className="size-5 text-stone-500" />
             </div>
-            <p className="font-medium text-stone-800">Your wiki is empty</p>
+            <p className="font-medium text-stone-800">No pages yet</p>
             <p className="mt-1 text-sm text-stone-500">
               {admin ? "Create your first page to get started." : "Sign in to create the first page."}
             </p>
